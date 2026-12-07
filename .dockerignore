@@ -1,0 +1,15 @@
+.git
+.idea
+.vscode
+**/*.iml
+**/.DS_Store
+
+backend/target
+*.log
+
+.env
+.env.*
+!.env.example
+
+**/target
+**/node_modules
