@@ -4,7 +4,7 @@ A simple and lightweight URL shortener built with **Java, Spring Boot, Spring Da
 
 Shortly converts long URLs into short, shareable links and redirects users to their original destinations.
 
-Live demo =  [shortly](https://shortly-production-49404ba6.up.railway.app/)
+**Live Demo:** [Shortly](https://shortly-production-49404ba6.up.railway.app/)
 
 ## Features
 
@@ -15,6 +15,8 @@ Live demo =  [shortly](https://shortly-production-49404ba6.up.railway.app/)
 - Validate URLs and support HTTP/HTTPS destinations.
 - Reuse existing short links for previously shortened URLs.
 - Responsive frontend with HTML, CSS, and JavaScript.
+- Dockerized backend and PostgreSQL database.
+- Multi-platform Docker image support (`linux/amd64` and `linux/arm64`).
 
 ## Tech Stack
 
@@ -25,6 +27,8 @@ Live demo =  [shortly](https://shortly-production-49404ba6.up.railway.app/)
 | Database | PostgreSQL |
 | Frontend | HTML, CSS, JavaScript |
 | Build Tool | Maven |
+| Containerization | Docker, Docker Compose |
+| Image Registry | Docker Hub |
 | Deployment | Railway |
 
 ## Project Structure
@@ -44,17 +48,19 @@ shortly/
 │   │       └── resources/
 │   │           ├── application.yaml
 │   │           └── static/
-│   │               ├── index.html
-│   │               ├── script.js
-│   │               └── style.css
 │   ├── mvnw
 │   └── pom.xml
 ├── frontend/
 │   ├── index.html
 │   ├── script.js
 │   └── style.css
+├── infra/
+│   ├── docker-compose.yml
+│   └── push-backend-image.sh
 ├── scripts/
 │   └── sync-frontend.sh
+├── Dockerfile
+├── .dockerignore
 ├── .gitignore
 ├── LICENSE
 └── README.md
@@ -65,8 +71,11 @@ shortly/
 Make sure you have installed:
 
 - Java 21 or newer
-- PostgreSQL
+- PostgreSQL (for local development)
 - Git
+- Docker Engine
+- Docker Compose
+- Docker Buildx (for building multi-platform images)
 
 ## Run Locally
 
@@ -115,6 +124,105 @@ http://localhost:8080
 ```
 
 The Spring Boot application serves the frontend and backend from the same origin.
+
+## Run with Docker
+
+Shortly uses Docker Compose to run the Spring Boot backend and PostgreSQL database as separate containers.
+
+### 1. Navigate to the infrastructure directory
+
+```bash
+cd infra
+```
+
+### 2. Start the containers
+
+```bash
+docker compose up -d
+```
+
+Docker Compose starts:
+
+- **shortly-backend:** Spring Boot application.
+- **shortly-postgres:** PostgreSQL database.
+
+### 3. Verify running containers
+
+```bash
+docker compose ps
+```
+
+### 4. View application logs
+
+```bash
+docker compose logs -f api
+```
+
+To view PostgreSQL logs:
+
+```bash
+docker compose logs -f postgres
+```
+
+### 5. Access Shortly
+
+Open:
+
+```text
+http://localhost:8080
+```
+
+### 6. Stop the containers
+
+```bash
+docker compose down
+```
+
+The PostgreSQL data is stored in a Docker named volume and persists when containers are stopped or recreated.
+
+**Note:** The Compose configuration uses development database credentials. Change them before using this setup in a public or production environment.
+
+## Docker Image
+
+The backend Docker image is published on Docker Hub:
+
+**[n1kh1lkumar/shortly](https://hub.docker.com/r/n1kh1lkumar/shortly)**
+
+The image supports:
+
+- `linux/amd64`
+- `linux/arm64`
+
+### Build and Push
+
+Authenticate with Docker Hub:
+
+```bash
+docker login
+```
+
+From the project root, execute:
+
+```bash
+./infra/push-backend-image.sh
+```
+
+The script uses Docker Buildx to build and push multi-platform images under the `latest` tag.
+
+### Pull the Latest Image
+
+```bash
+docker pull n1kh1lkumar/shortly:latest
+```
+
+### Update the Running Application
+
+From the `infra` directory:
+
+```bash
+docker compose pull api
+docker compose up -d api
+```
 
 ## API Endpoints
 
@@ -222,6 +330,7 @@ Set `SHORT_URL_BASE` to your Railway public domain so generated short links poin
 **Nikhil Kumar**
 
 - GitHub: [@N1kh1lKumar](https://github.com/N1kh1lKumar)
+- If you find this useful, consider giving it a star.
 
 ## License
 
