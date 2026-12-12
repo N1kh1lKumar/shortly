@@ -25,6 +25,11 @@
           <input id="long-url" name="longUrl" type="url" placeholder="https://example.com/your/very/long/link" autocomplete="url" required>
           <button type="submit">Shorten URL <span aria-hidden="true">→</span></button>
         </div>
+        <label class="custom-code-label" for="custom-code">Custom code <span>(optional)</span></label>
+        <input id="custom-code" name="customCode" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_-]+"
+          placeholder="your-code" autocomplete="off">
+        <label class="custom-code-label" for="expires-at">Expiration <span>(optional)</span></label>
+        <input id="expires-at" name="expiresAt" type="datetime-local">
         <p class="hint">Only HTTP and HTTPS links are supported.</p>
       </form>
 

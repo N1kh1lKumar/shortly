@@ -1,6 +1,8 @@
 
 const form = document.querySelector("#shorten-form");
 const input = document.querySelector("#long-url");
+const customCodeInput = document.querySelector("#custom-code");
+const expiresAtInput = document.querySelector("#expires-at");
 const result = document.querySelector("#result");
 const message = document.querySelector("#message");
 const button = form.querySelector("button");
@@ -29,7 +31,11 @@ form.addEventListener("submit", async (event) => {
     const response = await fetch("/api/v1/url/shorten",  {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ longUrl: parsed.href })
+      body: JSON.stringify({
+        longUrl: parsed.href,
+        customCode: customCodeInput.value.trim() || null,
+        expiresAt: expiresAtInput.value ? new Date(expiresAtInput.value).toISOString() : null
+      })
     });
 
     const data = await response.json().catch(() => ({}));
@@ -49,6 +55,13 @@ form.addEventListener("submit", async (event) => {
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     result.append(title, link);
+    if (data.qrCodeUrl) {
+      const qr = document.createElement("img");
+      qr.className = "qr-code";
+      qr.src = data.qrCodeUrl;
+      qr.alt = "QR code for shortened URL";
+      result.append(qr);
+    }
     result.hidden = false;
   } catch (error) {
     message.textContent = error.message || "Could not connect to the backend. The API may not be implemented yet.";

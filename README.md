@@ -54,7 +54,7 @@ shortly/
 │   ├── index.html
 │   ├── script.js
 │   └── style.css
-├── infra/
+├── Infras/
 │   ├── docker-compose.yml
 │   └── push-backend-image.sh
 ├── scripts/
@@ -132,7 +132,7 @@ Shortly uses Docker Compose to run the Spring Boot backend and PostgreSQL databa
 ### 1. Navigate to the infrastructure directory
 
 ```bash
-cd infra
+cd Infras
 ```
 
 ### 2. Start the containers
@@ -204,7 +204,7 @@ docker login
 From the project root, execute:
 
 ```bash
-./infra/push-backend-image.sh
+./Infras/push-backend-image.sh
 ```
 
 The script uses Docker Buildx to build and push multi-platform images under the `latest` tag.
@@ -217,7 +217,7 @@ docker pull n1kh1lkumar/shortly:latest
 
 ### Update the Running Application
 
-From the `infra` directory:
+From the `Infras` directory:
 
 ```bash
 docker compose pull api
@@ -318,9 +318,6 @@ Set `SHORT_URL_BASE` to your Railway public domain so generated short links poin
 
 ## Future Improvements
 
-- Custom short URLs
-- URL expiration
-- QR code generation
 - Improved analytics dashboard
 - Rate limiting and abuse prevention
 - Automated test coverage

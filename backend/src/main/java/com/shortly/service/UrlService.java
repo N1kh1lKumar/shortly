@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.net.URI;
 import java.security.SecureRandom;
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 @Service
@@ -59,20 +60,25 @@ public class UrlService {
 
         Optional<UrlMapping> existing = urlRepository.findByLongUrl(longUrl);
         if (existing.isPresent()) {
-            return new ShortenResponse(shortUrlBase + "/" + existing.get().getShortCode());
+            if (request.customCode() != null
+                    && !request.customCode().equals(existing.get().getShortCode())) {
+                throw new IllegalArgumentException("This URL is already shortened with a different code");
+            }
+            String shortUrl = shortUrlBase + "/" + existing.get().getShortCode();
+            return new ShortenResponse(shortUrl, shortUrlBase + "/api/v1/url/qr/" + existing.get().getShortCode());
         }
 
-        String shortCode;
-        do {
-            shortCode = shortCodeGenerator.generate(SHORT_CODE_LENGTH, CHARACTERS, random);
-        } while (urlRepository.existsByShortCode(shortCode));
+        String shortCode = validateOrGenerateCode(request.customCode());
+        LocalDateTime expiresAt = validateExpiresAt(request.expiresAt());
 
         UrlMapping mapping = new UrlMapping();
         mapping.setLongUrl(longUrl);
         mapping.setShortCode(shortCode);
+        mapping.setExpiresAt(expiresAt);
 
         UrlMapping saved = urlRepository.save(mapping);
-        return new ShortenResponse(shortUrlBase + "/" + saved.getShortCode());
+        String shortUrl = shortUrlBase + "/" + saved.getShortCode();
+        return new ShortenResponse(shortUrl, shortUrlBase + "/api/v1/url/qr/" + saved.getShortCode());
     }
 
     @Transactional
@@ -80,9 +86,46 @@ public class UrlService {
         UrlMapping mapping = urlRepository.findByShortCode(shortCode)
                 .orElseThrow(() -> new UrlNotFoundException("Short URL not found"));
 
-        mapping.setClickCount(
-                mapping.getClickCount() == null ? 1L : mapping.getClickCount() + 1L
-        );
+        if (mapping.getExpiresAt() != null && mapping.getExpiresAt().isBefore(LocalDateTime.now())) {
+            throw new UrlNotFoundException("Short URL has expired");
+        }
+
+        urlRepository.incrementClickCount(shortCode);
         return mapping.getLongUrl();
+    }
+
+    public String getShortUrl(String shortCode) {
+        return shortUrlBase + "/" + shortCode;
+    }
+
+    private LocalDateTime validateExpiresAt(LocalDateTime expiresAt) {
+        if (expiresAt != null && !expiresAt.isAfter(LocalDateTime.now())) {
+            throw new IllegalArgumentException("Expiration must be in the future");
+        }
+        return expiresAt;
+    }
+
+    private String validateOrGenerateCode(String customCode) {
+        if (customCode != null && !customCode.isBlank()) {
+            String code = customCode.trim();
+            if (code.length() < 3 || code.length() > 20
+                    || !code.matches("[A-Za-z0-9_-]+")) {
+                throw new IllegalArgumentException(
+                        "Custom code must be 3-20 characters and contain only letters, numbers, hyphens, and underscores"
+                );
+            }
+            if (urlRepository.existsByShortCode(code)) {
+                throw new IllegalArgumentException("Custom short code is already in use");
+            }
+            return code;
+        }
+
+        for (int attempt = 0; attempt < 10; attempt++) {
+            String code = shortCodeGenerator.generate(SHORT_CODE_LENGTH, CHARACTERS, random);
+            if (!urlRepository.existsByShortCode(code)) {
+                return code;
+            }
+        }
+        throw new IllegalStateException("Unable to generate a unique short code");
     }
 }

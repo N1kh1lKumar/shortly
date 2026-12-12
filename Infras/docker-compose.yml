@@ -19,6 +19,7 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/shortly_db
       DB_USERNAME: shortly
       DB_PASSWORD: shortly
+      SHORT_URL_BASE: http://localhost:8080
       PORT: 8080
 
     ports:
