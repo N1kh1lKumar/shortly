@@ -3,9 +3,9 @@ spring:
     name: shortly
 
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/shortly_db}
-    username: ${DB_USERNAME:postgres}
-    password: ${DB_PASSWORD}
+    url: ${DB_URL:jdbc:postgresql://localhost:15433/shortly_db}
+    username: ${DB_USERNAME:shortly}
+    password: ${DB_PASSWORD:shortly}
     driver-class-name: org.postgresql.Driver
 
   jpa:
@@ -15,6 +15,11 @@ spring:
     properties:
       hibernate:
         format_sql: true
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    baseline-version: 1
 
 server:
   port: ${PORT:8080}

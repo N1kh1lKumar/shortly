@@ -105,6 +105,14 @@ export DB_PASSWORD='your-postgres-password'
 export SHORT_URL_BASE=http://localhost:8080
 ```
 
+For the provided Docker Compose database, use:
+
+```bash
+export DB_URL=jdbc:postgresql://localhost:15433/shortly_db
+export DB_USERNAME=shortly
+export DB_PASSWORD=shortly
+```
+
 Replace `your-postgres-password` with your actual PostgreSQL password.
 
 ### 4. Run the application
