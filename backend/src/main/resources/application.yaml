@@ -21,3 +21,5 @@ server:
 
 app:
   short-url-base: ${SHORT_URL_BASE:http://localhost:8080}
+  rate-limit:
+    requests-per-minute: ${RATE_LIMIT_REQUESTS_PER_MINUTE:30}

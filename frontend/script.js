@@ -5,11 +5,13 @@ const customCodeInput = document.querySelector("#custom-code");
 const expiresAtInput = document.querySelector("#expires-at");
 const result = document.querySelector("#result");
 const message = document.querySelector("#message");
+const analytics = document.querySelector("#analytics");
 const button = form.querySelector("button");
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   result.hidden = true;
+  analytics.hidden = true;
   message.textContent = "";
 
   let parsed;
@@ -63,6 +65,21 @@ form.addEventListener("submit", async (event) => {
       result.append(qr);
     }
     result.hidden = false;
+
+    const code = new URL(shortUrl).pathname.replace(/^\/+|\/+$/g, "");
+    if (code) {
+      const analyticsResponse = await fetch(`/api/v1/url/${encodeURIComponent(code)}/analytics`);
+      if (analyticsResponse.ok) {
+        const stats = await analyticsResponse.json();
+        analytics.replaceChildren();
+        const title = document.createElement("strong");
+        title.textContent = "Link analytics";
+        const clicks = document.createElement("span");
+        clicks.textContent = `Clicks: ${stats.clickCount ?? 0}`;
+        analytics.append(title, clicks);
+        analytics.hidden = false;
+      }
+    }
   } catch (error) {
     message.textContent = error.message || "Could not connect to the backend. The API may not be implemented yet.";
   } finally {

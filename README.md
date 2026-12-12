@@ -312,14 +312,13 @@ Configure the following variables in the backend service:
 | `DB_USERNAME` | Database username |
 | `DB_PASSWORD` | Database password |
 | `SHORT_URL_BASE` | Public URL of the deployed application |
+| `RATE_LIMIT_REQUESTS_PER_MINUTE` | Maximum URL shortening requests per IP per minute |
 | `PORT` | Application port provided by Railway |
 
 Set `SHORT_URL_BASE` to your Railway public domain so generated short links point to the deployed application rather than localhost.
 
 ## Future Improvements
 
-- Improved analytics dashboard
-- Rate limiting and abuse prevention
 - Automated test coverage
 
 ## Author

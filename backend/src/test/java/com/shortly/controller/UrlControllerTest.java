@@ -25,6 +25,10 @@ import com.shortly.service.UrlService;
 import com.shortly.service.QrCodeService;
 import com.shortly.repository.UrlRepository;
 import com.shortly.entity.UrlMapping;
+import com.shortly.service.AnalyticsService;
+import com.shortly.dto.AnalyticsResponse;
+import java.time.LocalDateTime;
+import java.util.List;
 
 @ExtendWith(MockitoExtension.class)
 class UrlControllerTest {
@@ -38,12 +42,15 @@ class UrlControllerTest {
     @Mock
     private UrlRepository urlRepository;
 
+    @Mock
+    private AnalyticsService analyticsService;
+
     private MockMvc mockMvc;
 
     @BeforeEach
     void setUp() {
         mockMvc = MockMvcBuilders
-                .standaloneSetup(new UrlController(service, qrCodeService, urlRepository))
+                .standaloneSetup(new UrlController(service, qrCodeService, urlRepository, analyticsService))
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
     }
@@ -98,6 +105,18 @@ class UrlControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().contentType("image/png"))
                 .andExpect(content().bytes(new byte[] { -119, 80, 78, 71 }));
+    }
+
+    @Test
+    void returnsAnalytics() throws Exception {
+        when(analyticsService.getAnalytics("abc123")).thenReturn(
+                new AnalyticsResponse("abc123", 3L, LocalDateTime.now(), null, List.of())
+        );
+
+        mockMvc.perform(get("/api/v1/url/abc123/analytics"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.shortCode").value("abc123"))
+                .andExpect(jsonPath("$.clickCount").value(3));
     }
 
     @Test

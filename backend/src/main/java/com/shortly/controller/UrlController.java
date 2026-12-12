@@ -20,6 +20,8 @@ import com.shortly.repository.UrlRepository;
 import com.shortly.entity.UrlMapping;
 import com.shortly.service.UrlService;
 import com.shortly.service.QrCodeService;
+import com.shortly.service.AnalyticsService;
+import com.shortly.dto.AnalyticsResponse;
 import java.time.LocalDateTime;
 
 import jakarta.validation.Valid;
@@ -31,12 +33,15 @@ public class UrlController {
     private final UrlService urlService;
     private final QrCodeService qrCodeService;
     private final UrlRepository urlRepository;
+    private final AnalyticsService analyticsService;
 
     @Autowired
-    public UrlController(UrlService urlService, QrCodeService qrCodeService, UrlRepository urlRepository) {
+    public UrlController(UrlService urlService, QrCodeService qrCodeService,
+                          UrlRepository urlRepository, AnalyticsService analyticsService) {
         this.urlService = urlService;
         this.qrCodeService = qrCodeService;
         this.urlRepository = urlRepository;
+        this.analyticsService = analyticsService;
     }
 
     @PostMapping("/api/v1/url/shorten")
@@ -73,6 +78,11 @@ public class UrlController {
         return ResponseEntity.ok(
                 qrCodeService.generate(urlService.getShortUrl(shortCode), 300, 300)
         );
+    }
+
+    @GetMapping("/api/v1/url/{shortCode:[a-zA-Z0-9_-]{3,20}}/analytics")
+    public AnalyticsResponse analytics(@PathVariable String shortCode) {
+        return analyticsService.getAnalytics(shortCode);
     }
 
 }

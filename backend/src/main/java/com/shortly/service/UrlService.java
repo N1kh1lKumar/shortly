@@ -5,7 +5,10 @@ import com.shortly.dto.ShortenResponse;
 import com.shortly.entity.UrlMapping;
 import com.shortly.exception.UrlNotFoundException;
 import com.shortly.repository.UrlRepository;
+import com.shortly.entity.ClickEvent;
+import com.shortly.repository.ClickEventRepository;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,15 +28,27 @@ public class UrlService {
     private final ShortCodeGenerator shortCodeGenerator;
     private final SecureRandom random = new SecureRandom();
     private final String shortUrlBase;
+    private final ClickEventRepository clickEventRepository;
 
     public UrlService(
             UrlRepository urlRepository,
             ShortCodeGenerator shortCodeGenerator,
-            @Value("${app.short-url-base:http://localhost:8080}") String shortUrlBase
+            String shortUrlBase
+    ) {
+        this(urlRepository, shortCodeGenerator, shortUrlBase, null);
+    }
+
+    @Autowired
+    public UrlService(
+            UrlRepository urlRepository,
+            ShortCodeGenerator shortCodeGenerator,
+            @Value("${app.short-url-base:http://localhost:8080}") String shortUrlBase,
+            ClickEventRepository clickEventRepository
     ) {
         this.urlRepository = urlRepository;
         this.shortCodeGenerator = shortCodeGenerator;
         this.shortUrlBase = shortUrlBase.replaceAll("/+$", "");
+        this.clickEventRepository = clickEventRepository;
     }
 
     @Transactional
@@ -91,6 +106,12 @@ public class UrlService {
         }
 
         urlRepository.incrementClickCount(shortCode);
+        if (clickEventRepository != null) {
+            ClickEvent event = new ClickEvent();
+            event.setShortCode(shortCode);
+            event.setClickedAt(LocalDateTime.now());
+            clickEventRepository.save(event);
+        }
         return mapping.getLongUrl();
     }
 

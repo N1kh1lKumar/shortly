@@ -41,6 +41,9 @@ button:disabled { opacity: .65; cursor: wait; }
 .result strong { display: block; margin-bottom: 8px; }
 .result a { color: var(--purple-dark); }
 .qr-code { display: block; width: 180px; height: 180px; margin-top: 16px; }
+.analytics { margin-top: 18px; padding: 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); text-align: left; }
+.analytics strong, .analytics span { display: block; }
+.analytics span { margin-top: 6px; color: var(--muted); }
 .message { min-height: 1.5em; color: #b42318; font-size: .9rem; }
 footer { display: flex; justify-content: space-between; gap: 16px; padding: 24px 0; color: var(--muted); font-size: .8rem; border-top: 1px solid var(--border); }
 @media (max-width: 620px) {
