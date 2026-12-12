@@ -57,16 +57,18 @@ form.addEventListener("submit", async (event) => {
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     result.append(title, link);
-    if (data.qrCodeUrl) {
+    const code = new URL(shortUrl).pathname.replace(/^\/+|\/+$/g, "");
+    if (code) {
       const qr = document.createElement("img");
       qr.className = "qr-code";
-      qr.src = data.qrCodeUrl;
+      qr.src = data.qrCodeUrl
+        ? new URL(data.qrCodeUrl).pathname
+        : `/api/v1/url/qr/${encodeURIComponent(code)}`;
       qr.alt = "QR code for shortened URL";
       result.append(qr);
     }
     result.hidden = false;
 
-    const code = new URL(shortUrl).pathname.replace(/^\/+|\/+$/g, "");
     if (code) {
       const analyticsResponse = await fetch(`/api/v1/url/${encodeURIComponent(code)}/analytics`);
       if (analyticsResponse.ok) {
