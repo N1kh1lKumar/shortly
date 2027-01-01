@@ -6,7 +6,7 @@ Shortly converts long URLs into short, shareable links and redirects users to th
 
 **Live Demo:** [Shortly](https://shortly-production-49404ba6.up.railway.app/)
 
-## Screenshot
+## Screen
 
 <p align="center">
   <img src="images/Screen.png" alt="Shortly Application Screenshot" width="850">
@@ -330,10 +330,6 @@ Configure the following variables in the backend service:
 | `PORT` | Application port provided by Railway |
 
 Set `SHORT_URL_BASE` to your Railway public domain so generated short links point to the deployed application rather than localhost.
-
-## Future Improvements
-
-- Automated test coverage
 
 ## Author
 
