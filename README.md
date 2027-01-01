@@ -6,6 +6,12 @@ Shortly converts long URLs into short, shareable links and redirects users to th
 
 **Live Demo:** [Shortly](https://shortly-production-49404ba6.up.railway.app/)
 
+## Screenshot
+
+<p align="center">
+  <img src="images/Screen.png" alt="Shortly Application Screenshot" width="850">
+</p>
+
 ## Features
 
 - Shorten long URLs into unique 6-character codes.
